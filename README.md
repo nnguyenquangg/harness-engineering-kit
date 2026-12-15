@@ -28,9 +28,10 @@ task ─► spec (OpenSpec, GIVEN / WHEN / THEN) ─► [your review, unless /au
                   └ Playwright clicks through like a user, every write read back over the API,
                     every screenshot read and logged in review.md, kept per task in
                     verify-screenshots/<date>-<task>/<slice>/ (git-excluded, never committed)
-     ─► review, sized to the change: diff always · security and edge-case by surface (all three on
-         auth, data or API changes) · walkthrough-runner for UI, in parallel; a fix re-runs only
-         the reviewer whose domain it touched
+     ─► review, sized to the change: diff always · security and edge-case by surface · the full
+         three on a high-risk surface (security, data or auth, a contract or API shape, a secret
+         shipping to a public repo) · walkthrough-runner when UI-visible, in parallel; a fix
+         re-runs only the reviewer whose domain it touched
      ─► open-pr: feature branch, commit, DRAFT PR with spec, checks, screenshots, verdicts
 ```
 
@@ -83,7 +84,7 @@ that, every repeated mistake becomes a line at the narrowest level where it is t
 
 - `skills/` — the commands above, plus `spec-loop`, `ui-walkthrough` (with a Playwright
   template), `open-pr` and `diagnose`.
-- `agents/` — `diff-reviewer`, `security-reviewer`, `edge-case-reviewer` (read-only), and `walkthrough-runner` (runs the UI walkthrough in parallel with them).
+- `agents/` — `diff-reviewer`, `security-reviewer`, `edge-case-reviewer` (read-only), and `walkthrough-runner` (runs the UI walkthrough in parallel with them). The reviewers run on `model: sonnet` and `walkthrough-runner` on `model: opus`; if your plan lacks Opus, change the `model:` line in its frontmatter.
 - `harness-template/` + `scripts/harness-scaffold.sh` — the empty harness above.
 - `commands/` — slash-command wrappers. `docs/CLAUDE-snippet.md` — paste into a project's
   `CLAUDE.md` to make this the default workflow.

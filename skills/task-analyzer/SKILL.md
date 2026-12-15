@@ -80,7 +80,7 @@ Repos / contracts touched: <one repo, none | list>
 In-flight change: <none | openspec change name>
 Lane: <direct|fix|make-plan|autopilot|research> — <why, one line>
 Verify: <where the outcome is observed, from what the task means: screen walkthrough | API read-back | job/email output> — <why, one line>
-Reviewers: <sized set: diff only | diff+edge | full three (+walkthrough for UI)> — <the surfaces it touches>
+Reviewers: <diff only | diff + security and/or edge-case | full three (+walkthrough when UI-visible)> — <the surfaces it touches>
 Spec: <trivial, none | will be written: openspec/changes/<name> | exists: <name>>
 Expert(s): <primary> (+ <supporting>) — <why, one line>
 ```
@@ -102,7 +102,7 @@ Expert(s): <primary> (+ <supporting>) — <why, one line>
   pure copy or presentation); the `walkthrough-runner` agent when the change is UI-visible (the
   implementer has prepared the servers, data and `walk.mjs`), so reading the screenshots does not
   block. A high-risk surface (security, data or auth, a contract or API shape, a secret shipping to
-  a public repo) takes all three plus the walkthrough whatever its size: a one-line auth change is
+  a public repo) takes the full three, plus the walkthrough when the change is UI-visible, whatever its size: a one-line auth change is
   not small. Give each the task, the base branch, every repo path and the OpenSpec change name.
   Done needs each chosen check clean on the same frozen diff, the walkthrough's own verdict
   deciding. A blocking finding re-runs only the reviewer whose domain the fix touched (the full set

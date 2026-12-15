@@ -36,7 +36,7 @@ the project and its tech layers; read their files when the task touches them.
    - the `walkthrough-runner` agent when the change is UI-visible, so reading the screenshots does
      not block.
    A high-risk surface (security, data or auth, a contract or API shape, a secret shipping to a
-   public repo) takes all three plus the walkthrough whatever its size. Done needs each chosen check
+   public repo) takes the full three, plus the walkthrough when the change is UI-visible, whatever its size. Done needs each chosen check
    clean on the same frozen diff; the walkthrough's own verdict decides. A blocking finding changes
    the diff: re-run only the reviewer whose domain the fix touched (the full set on a high-risk
    surface), and re-walk when the fix touches a walked screen. A BLOCKED walk (server down, unsafe
