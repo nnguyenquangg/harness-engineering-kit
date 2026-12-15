@@ -40,10 +40,12 @@ The outcome must be observed on a safe environment, not on real users' data.
   `.env`, other config, or a screenshot to obtain one, and never type a credential you were not
   given. A login wall with no test account is a blocker: report it (VERDICT: BLOCKED), do not work
   around it.
-- Confirm `$WALK_OUT` sits under a `verify-screenshots/` folder; if it does not, BLOCKED.
+- Confirm `realpath "$WALK_OUT"` sits under a `verify-screenshots/` folder with no `..`; if it does not, BLOCKED.
+- `ls -ld "$WALK_OUT"` and `find "$WALK_OUT" -type l`: if the folder, `review.md` or any entry below it
+  is a symlink, BLOCKED.
 - A full walk needs an empty `$WALK_OUT`. A non-empty one is allowed only for a partial re-walk:
   `WALK_FROM` is an integer >= 2, no later than the first step whose last `review.md` line is an open
-  FINDING, and `$WALK_OUT` already holds that `review.md`. Anything else (`WALK_FROM` unset or 1, a
+  FINDING, and `$WALK_OUT` already holds that `review.md`. Anything else (`WALK_FROM` unset or 1, no open FINDING at all, a
   start past the first open FINDING, PNGs with no `review.md` from a crashed or BLOCKED run) is
   BLOCKED with the reason "needs a fresh folder (`final-2`, `final-3`, …)", so earlier evidence is
   never mixed with or overwritten by this run and the lane does not re-launch on the same folder.
@@ -53,7 +55,7 @@ The outcome must be observed on a safe environment, not on real users' data.
 node <scratch>/walk.mjs`, adding `WALK_ALLOW_HOSTS=<sandbox host>` only when step 1's sandbox
 exception was confirmed. Put `WALK_EMAIL` / `WALK_PASSWORD` in the environment from a short file you
 source (`set -a; . <scratch>/.walkenv; set +a`), never inline on the `node` command, so the
-credential never lands in a kept command line. The only commands you run: this `node`; `cat`/`ls`/`head`/`tail` on
+credential never lands in a kept command line. The only commands you run: this `node`; `cat`/`ls`/`head`/`tail` (plus `realpath` and `find "$WALK_OUT" -type l`) on
 `$WALK_OUT` and `api.log`; and a single `cat` of the one `CLAUDE.md`/README (that basename, under
 `<repo>`) the sandbox exception above quoted. Never `git` writes, installs, any other
 `npm`/`pnpm`/`node` run, a push, `curl`, or reading other files. The template awaits each write's
