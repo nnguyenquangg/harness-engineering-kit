@@ -27,7 +27,7 @@ Resolve the active change (if several, ask which). Then load the **finalized con
 Use the experts recommended in the change. If none were recorded, run `task-analyzer`'s §3 Size (tags & experts) and pick a primary + ≤2 supporting yourself from the skills available in this environment. Announce them in one line.
 
 ## Step 2 — Implement via spec-loop (hands-off)
-Invoke `spec-loop` for the change, **telling it which expert skills to implement as**. Two application modes — pick per task size:
+Invoke `spec-loop` for the change (saying "called by implement-specs: skip retro"), **telling it which expert skills to implement as**. Two application modes — pick per task size:
 - **Load guidance (default, small/medium):** invoke the expert skill(s) via the Skill tool so their patterns are in context, then implement following them + the ADRs + the host CLAUDE.md.
 - **Parallel build (large / disjoint surfaces):** the `Agent` tool's `subagent_type` must be a **real agent type** (`general-purpose`, `Explore`, …) — it is **NOT** a Skill, so passing an expert's name (e.g. `fullstack-dev-skills:nestjs-expert`) silently no-ops. Instead dispatch one **`general-purpose` agent per disjoint file-set** and instruct each agent to (a) **load the relevant expert Skill itself via the Skill tool**, (b) read the project `CLAUDE.md` + the specs, then (c) build **only its assigned, non-overlapping files**. Lock any shared contract (a component/interface both depend on) **before** dispatching, so parallel agents code against it. Integrate the results.
 spec-loop loops implement → **self-verify in order** (spec-loop step 1b: e2e tests if any → unit tests → API calls for a backend change → `ui-walkthrough` for a UI change) → **independent** fresh-context review against the finalized specs **and the ADR decisions** → fix gaps → repeat (cap 6), then runs the quality gate. The UI walkthrough (spec-loop step 2b) exercises any visible/interactive UI requirement in a real browser through the real API — each write awaited and read back, every screenshot actually read and reviewed before the requirement counts as satisfied. At its quality gate spec-loop runs the sized review step (`diff-reviewer` always, `security-reviewer` / `edge-case-reviewer` by surface) in parallel on the full diff. The reviewer stays separate from the implementing experts so it never rubber-stamps. Do NOT babysit with check-ins — that's the point.
@@ -53,12 +53,12 @@ Record the **non-obvious** outcome to the project auto-memory (`<project>/memory
 ## Step 5c — Retro
 **Retro (cost).** At the end of the run: what cost the most time or tokens (a review wider than
 needed, re-reading the same thing, the wrong lane, a correction from the user)? If a concrete,
-reusable lesson comes out of it, write one line to project memory (it lives outside the repo). Do
-not edit `CLAUDE.md` here: the change is already committed, and an edit now would leave the tree
-dirty or ship unreviewed. If the lesson belongs in an existing `CLAUDE.md`, name the line in the
-report as a suggestion; never create `CLAUDE.md`. A clean run records nothing.
-This retro also covers the `spec-loop` this lane ran: spec-loop skips its own retro when a lane
-calls it.
+reusable lesson comes out of it, write one line to project memory (it lives outside the repo; with no
+memory store, put the lesson in the report). Do not edit `CLAUDE.md` here, so no unreviewed change
+lands and the tree stays clean; if the lesson belongs in an existing `CLAUDE.md`, name the line in
+the report as a suggestion. Never create `CLAUDE.md`. A clean run records nothing.
+This retro also covers the `spec-loop` this lane ran: when invoking spec-loop, say "called by
+<lane>: skip retro", and spec-loop skips its own.
 
 ## Step 6 — Report
 Tight summary: change → experts used → specs satisfied (and where) → ADRs honored → dead code pruned (symbols the change orphaned) → quality gate result → reviewer verdicts → archived → draft PR link → memory note written (filename).

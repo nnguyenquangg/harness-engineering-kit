@@ -41,12 +41,12 @@ The outcome must be observed on a safe environment, not on real users' data.
   given. A login wall with no test account is a blocker: report it (VERDICT: BLOCKED), do not work
   around it.
 - Confirm `$WALK_OUT` sits under a `verify-screenshots/` folder; if it does not, BLOCKED.
-- A full walk needs an empty `$WALK_OUT`: if it already holds PNGs or a `review.md` and the launch
-  message did not set a valid `WALK_FROM`, BLOCKED: a full re-launch gets a fresh folder
-  (`final-2`, `final-3`, …), so earlier evidence is never mixed with or overwritten by this run.
-- A partial re-walk is valid only when `WALK_FROM` is an integer ≥ 2 and `$WALK_OUT` already holds a
-  `review.md`; anything else (`WALK_FROM=1`, a missing `review.md`) is BLOCKED and needs a fresh
-  folder.
+- A full walk needs an empty `$WALK_OUT`. A non-empty one is allowed only for a partial re-walk:
+  `WALK_FROM` is an integer >= 2, no later than the first step whose last `review.md` line is an open
+  FINDING, and `$WALK_OUT` already holds that `review.md`. Anything else (`WALK_FROM` unset or 1, a
+  start past the first open FINDING, PNGs with no `review.md` from a crashed or BLOCKED run) is
+  BLOCKED with the reason "needs a fresh folder (`final-2`, `final-3`, …)", so earlier evidence is
+  never mixed with or overwritten by this run and the lane does not re-launch on the same folder.
 
 ## 2. Run it, once the setup is safe
 `WALK_OUT=<dir> WALK_BASE_URL=<app> WALK_API_URL=<api> NODE_PATH=<repo>/node_modules
