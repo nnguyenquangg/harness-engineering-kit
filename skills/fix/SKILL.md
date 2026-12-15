@@ -59,6 +59,12 @@ Once the checks are green, the walkthrough is reviewed and the reviewers passed 
 ## Step 5 — Record only if non-obvious
 If the root cause was **surprising / non-obvious** (a gotcha future-you would re-discover the hard way), write ONE short `project` memory note (cause + why + the fix), dedupe against existing notes, add the `MEMORY.md` pointer. For a routine bug, **skip** — don't spam memory.
 
+## Step 5c — Retro
+**Retro (cost).** Before the final report: what cost the most time or tokens in this run (a review
+wider than needed, re-reading the same thing, the wrong lane, a correction from the user)? If a
+concrete, reusable lesson comes out of it, add one line to the project's `CLAUDE.md` or memory; a
+clean run records nothing.
+
 ## Step 6 — Report
 One tight summary: bug → root cause → expert used → the fix (file:line) → dead code removed (symbols the fix orphaned, file:line) + any candidates kept and why → verification result (for a UI bug, the walkthrough's screenshots and review lines) → reviewer verdicts → draft PR link → (memory note, if written).
 

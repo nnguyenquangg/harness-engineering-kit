@@ -39,6 +39,12 @@ When spec-loop reports success and quality is green, run `/opsx:archive`, then r
 ## Step 5b — Open the draft PR
 Run the `open-pr` skill: feature branch, one commit, push, draft PR whose body carries the spec, the checks run, the walkthrough table and its screenshots, the reviewer verdicts and the **Assumptions** list. No remote, no `gh` auth, or the user said "local only": stop after the local commit and say so in the packet.
 
+## Step 5c — Retro
+**Retro (cost).** Before the final report: what cost the most time or tokens in this run (a review
+wider than needed, re-reading the same thing, the wrong lane, a correction from the user)? If a
+concrete, reusable lesson comes out of it, add one line to the project's `CLAUDE.md` or memory; a
+clean run records nothing.
+
 ## Step 6 — Hand back ONE review packet
 Stop and present a single, skimmable packet for when the user returns:
 ```

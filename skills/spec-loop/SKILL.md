@@ -90,6 +90,12 @@ Stop when **either**:
 - ✅ reviewer `satisfied` + quality gate green → report success: list each requirement and where it's satisfied (for UI requirements, the walkthrough's screenshots and review lines), the reviewer verdicts (and which set ran), and the tasks now checked off. Offer `/opsx:archive`.
 - 🛑 `iteration > 6` or `noProgress >= 2` → stop and report: the remaining `gaps`, what you tried, and why it isn't converging. Do not loop forever or fake completion.
 
+### 6. Retro
+**Retro (cost).** Before the final report: what cost the most time or tokens in this run (a review
+wider than needed, re-reading the same thing, the wrong lane, a correction from the user)? If a
+concrete, reusable lesson comes out of it, add one line to the project's `CLAUDE.md` or memory; a
+clean run records nothing.
+
 ## Rules
 - Autonomous: no "should I continue?" between cycles — that's the whole point.
 - Honest: never check off a task or claim a spec is met without the independent reviewer confirming it. Report failures plainly.

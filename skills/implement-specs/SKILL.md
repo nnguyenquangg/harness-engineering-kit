@@ -50,6 +50,12 @@ Record the **non-obvious** outcome to the project auto-memory (`<project>/memory
 - **Dedupe:** update a related memory instead of duplicating; link with `[[name]]`; add a one-line pointer in `MEMORY.md` for new files.
 - If stopped early, record what's done, what's left, and the blocker so the next session resumes.
 
+## Step 5c — Retro
+**Retro (cost).** Before the final report: what cost the most time or tokens in this run (a review
+wider than needed, re-reading the same thing, the wrong lane, a correction from the user)? If a
+concrete, reusable lesson comes out of it, add one line to the project's `CLAUDE.md` or memory; a
+clean run records nothing.
+
 ## Step 6 — Report
 Tight summary: change → experts used → specs satisfied (and where) → ADRs honored → dead code pruned (symbols the change orphaned) → quality gate result → reviewer verdicts → archived → draft PR link → memory note written (filename).
 
