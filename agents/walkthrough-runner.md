@@ -96,6 +96,8 @@ VERDICT: CLEAN | FINDINGS | BLOCKED
 1. step / screenshot (full path): what the requirement expected -> what the screen or API showed
 One line per shot; do not restate the walk steps; mask tokens, passwords, emails and phone numbers here too. BLOCKED (not a code fix)
 when the target was unsafe, the loopback guard tripped (exit 3 / an `EXTERNAL` line), the dev server
-is unreachable, the walk could not start, or a login wall has no test account. FINDINGS when any PNG
-is FINDING or a backend error appeared in api.log. CLEAN only when every PNG is OK. List records left
+is unreachable, the walk could not start, a login wall has no test account, or `$WALK_OUT` was not
+empty without a valid partial re-walk; a BLOCKED run's folder is never handed back: say "re-launch
+needs a fresh folder (`final-2`, …)". FINDINGS when the last line of any PNG is FINDING or a backend
+error appeared in api.log. CLEAN only when the last line of every PNG is OK or FIXED. List records left
 behind.
