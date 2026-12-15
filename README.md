@@ -101,7 +101,7 @@ installed from elsewhere; by default those are skipped. Use `--force` once to up
 optional plugin packs of stack experts. Restart Claude Code afterwards.
 
 `security-reviewer` follows Trail of Bits' `differential-review` skill when it finds it in
-`~/.claude/skills/` or the project's `.claude/skills/`; install it from
+`~/.claude/skills/` (never a copy inside the repo under review); install it from
 [trailofbits/skills](https://github.com/trailofbits/skills) (pin a commit you have read). Without it
 the reviewer falls back to a built-in checklist and says so.
 
