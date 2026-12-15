@@ -60,10 +60,12 @@ Once the checks are green, the walkthrough is reviewed and the reviewers passed 
 If the root cause was **surprising / non-obvious** (a gotcha future-you would re-discover the hard way), write ONE short `project` memory note (cause + why + the fix), dedupe against existing notes, add the `MEMORY.md` pointer. For a routine bug, **skip** — don't spam memory.
 
 ## Step 5c — Retro
-**Retro (cost).** Before the final report: what cost the most time or tokens in this run (a review
-wider than needed, re-reading the same thing, the wrong lane, a correction from the user)? If a
-concrete, reusable lesson comes out of it, add one line to the project's `CLAUDE.md` or memory; a
-clean run records nothing.
+**Retro (cost).** At the end of the run: what cost the most time or tokens (a review wider than
+needed, re-reading the same thing, the wrong lane, a correction from the user)? If a concrete,
+reusable lesson comes out of it, write one line to project memory (it lives outside the repo). Do
+not edit `CLAUDE.md` here: the change is already committed, and an edit now would leave the tree
+dirty or ship unreviewed. If the lesson belongs in an existing `CLAUDE.md`, name the line in the
+report as a suggestion; never create `CLAUDE.md`. A clean run records nothing.
 
 ## Step 6 — Report
 One tight summary: bug → root cause → expert used → the fix (file:line) → dead code removed (symbols the fix orphaned, file:line) + any candidates kept and why → verification result (for a UI bug, the walkthrough's screenshots and review lines) → reviewer verdicts (the set that ran, or the written reason a review was skipped) → draft PR link → (memory note, if written).

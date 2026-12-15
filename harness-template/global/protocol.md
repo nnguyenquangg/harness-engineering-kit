@@ -5,8 +5,8 @@ the project and its tech layers; read their files when the task touches them.
 
 1. One unit of work at a time. Read code before editing it. Do what was asked and nothing
    more: no drive-by refactors, renames or reformatting.
-2. Every non-trivial change (beyond one file with no judgement call; a change spanning repos or
-   touching a contract/API is never trivial) gets a spec before code: an OpenSpec change, or
+2. Every non-trivial change (beyond one file with no judgement call; a change spanning repos,
+   touching a contract/API, or on a high-risk surface is never trivial) gets a spec before code: an OpenSpec change, or
    `specs/<name>.md` in the project folder, with Why, Scope, GIVEN / WHEN / THEN scenarios,
    decisions (with the alternative rejected), assumptions and open questions.
 3. Use the project's vocabulary (its `glossary.md`) for names in code and messages.
