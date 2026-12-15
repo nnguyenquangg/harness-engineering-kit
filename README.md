@@ -96,6 +96,11 @@ installed from elsewhere; by default those are skipped. Use `--force` once to up
 `--copy` install. The script also installs the OpenSpec CLI, the `grill-me` skill and two
 optional plugin packs of stack experts. Restart Claude Code afterwards.
 
+`security-reviewer` follows Trail of Bits' `differential-review` skill when it finds it in
+`~/.claude/skills/` or the project's `.claude/skills/`; install it from
+[trailofbits/skills](https://github.com/trailofbits/skills) (pin a commit you have read). Without it
+the reviewer falls back to a built-in checklist and says so.
+
 Per project, run `openspec init --tools claude`. For UI checks, install Playwright in that project
 (`npm i -D playwright @playwright/test`). For draft PRs, the GitHub CLI must be logged in
 (`gh auth login`).
