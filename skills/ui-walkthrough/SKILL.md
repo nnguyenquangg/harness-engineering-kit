@@ -30,7 +30,8 @@ One folder per task in the repo, one sub-folder per slice or scenario, never com
 `<repo>/verify-screenshots/<YYYY-MM-DD>-<task-slug>/<slice>/` holding the PNGs, `review.md` and
 `api.log`. The task slug is short and readable (`invoice-export`, `partial-payments`); a task that
 spans several days keeps the folder it started in: `ls verify-screenshots` first and reuse an
-existing `*-<task-slug>` folder name instead of today's date. Run this before a slice's first shot;
+existing folder whose name is exactly `<YYYY-MM-DD>-<task-slug>` (same slug, not a slug that merely
+ends the same way) instead of today's date. Run this before a slice's first shot;
 it only creates what is missing, so running it again is safe. Run it from inside the repo under
 test (`cd` there first when the frontend and backend are separate repos). Shell variables do not survive
 between commands, so use the `WALK_OUT=` path it prints, literally, in step 3:
@@ -51,11 +52,10 @@ mkdir -p "$OUT" && echo "WALK_OUT=$OUT" )
 ```
 A partial re-walk (only the steps a fix touched) writes into the same folder and keeps
 `review.md`, adding FIXED lines under the old FINDING ones; start it with `WALK_FROM=<n>` so its
-shots keep the original numbers (the template appends to `api.log`, one header per run). Only a full re-walk of a slice starts
-over: empty that folder first, and when you clean it by a shell variable write the removal in the
-`"${WALK_OUT:?}"` form — `rm -f -- "${WALK_OUT:?}"/*.png "${WALK_OUT:?}/api.log"` — so the shell
-refuses to run if the variable is unset or empty (it would otherwise expand to `/`); this also keeps
-Claude Code's built-in dangerous-removal check from stopping to ask. Then run the snippet again.
+shots keep the original numbers (the template appends to `api.log`, one header per run). A full re-walk of a slice writes into a fresh slice folder
+(`<slice>-2`, `<slice>-3`, …: run the snippet again with that name) instead of emptying the old one;
+never shell-`rm` the evidence. The old folder stays as history, and Claude Code's built-in
+dangerous-removal check never has to stop and ask.
 `.git/info/exclude` keeps it out of git without touching the project's `.gitignore`. Only git
 ignores it: a repo deployed with `docker build .` or rsync needs `verify-screenshots/` in its
 `.dockerignore` or exclude list too; a dev server or test runner that watches the whole repo will
@@ -117,13 +117,16 @@ mid-loop or a trivial fix, which stay inline (section 4). Reading every screensh
 session blocks everything else. For the final gate the implementer assembles one `walk.mjs` covering
 every flow the change touched into one `verify-screenshots/<date>-<task>/final/` folder; then, rather
 than reading the shots yourself, hand the running and reading to the `walkthrough-runner` agent and
-launch it in the SAME message as the three reviewers (one message, four Agent calls), so all four run
-while you wait once. Give the agent: the `walk.mjs` path and `WALK_OUT` (that `final/` folder),
+launch it in the SAME message as the reviewers the sized review step chose, so they all run
+while you wait once. Give the agent: the `walk.mjs` path and `WALK_OUT` (that `final/` folder; a full
+re-launch after a fix gets a fresh one, `final-2`, `final-3`, …, made with the step-2 snippet, while a
+partial re-walk with `WALK_FROM` reuses the same folder),
 `WALK_BASE_URL` / `WALK_API_URL` / the project's `NODE_PATH`, a test login, and each scenario's
 expected outcome (the requirement's THEN). It runs the script, reads every PNG, writes `review.md`
-and reports. Done needs all four clean on the same frozen diff, and the agent's own verdict decides
+and reports. Done needs each chosen check clean on the same frozen diff, and the agent's own verdict decides
 even when screenshots from a prior attempt already sit in `WALK_OUT`. Any blocking finding, from a
-reviewer or the walkthrough, changes the diff: re-run the three reviewers, and re-run the walkthrough
+reviewer or the walkthrough, changes the diff: re-run the reviewer whose domain the fix touched (the full set on a high-risk
+surface), and re-run the walkthrough
 when the fix touches a walked screen. A BLOCKED walk (server down, unsafe target, no test account) is
 an access problem, not a code fix.
 
@@ -134,3 +137,13 @@ an access problem, not a code fix.
   fits, then re-walk the affected steps and read the new screenshots.
 - Product questions (wording, behaviour the spec does not decide) go to the user, not into code.
 - Done means the last walk shows no open finding of your own making.
+
+## Scratch hygiene
+- The script lives outside the repo, in the session's scratch folder; its output always goes to the
+  `WALK_OUT` folder, never to a folder whose name shares the script's prefix (`walk`, `walk2`).
+- Never reset by glob (`rm -rf walk*`): a glob also deletes the script and every fix made to it.
+- Before each run, free the app's port and wait until it answers (`curl -s -o /dev/null <base>/login`),
+  so a failed server start shows up before the script reports a blank screenshot.
+- A walk you write by hand (adb, an emulator, any walk the template does not cover) writes `review.md`
+  in the same one-line-per-shot shape as section 4: `<shot>.png | expected: … | shown: … | OK`. The
+  verdict comes last, after a pipe; no leading `- `.

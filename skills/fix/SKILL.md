@@ -1,6 +1,6 @@
 ---
 name: fix
-description: Lightweight track for a small bug — diagnose root cause → pick the right tech-expert skill for the affected stack → failing test → minimal fix via that expert → verify for real → three parallel reviewers when non-trivial. No ADR and no human review gate; a short OpenSpec change only when the fix is non-trivial. Auto-escalates to /make-plan if the "small bug" turns out to need design/cross-cutting changes. Use for bugs and small defects, NOT new features. Triggers on "fix", "/fix", "bug", "fix the bug", "broken", "throwing", "not working".
+description: Lightweight track for a small bug — diagnose root cause → pick the right tech-expert skill for the affected stack → failing test → minimal fix via that expert → verify for real → a review step sized to the fix when non-trivial. No ADR and no human review gate; a short OpenSpec change only when the fix is non-trivial. Auto-escalates to /make-plan if the "small bug" turns out to need design/cross-cutting changes. Use for bugs and small defects, NOT new features. Triggers on "fix", "/fix", "bug", "fix the bug", "broken", "throwing", "not working".
 ---
 
 # fix — fast track for a small bug
@@ -41,7 +41,7 @@ A fix that replaces or bypasses old logic often leaves **dead code behind** — 
 - A value the fix makes always the same is not a field: when a flag, parameter or column becomes constant, remove it end to end (contract, producer, every consumer, docs, tests) instead of hard-coding it.
 
 ## Step 4 — Verify, in order
-Run this checklist in order — fix red at any step before moving to the next. Cover more than the exact repro when it's cheap (a couple of related inputs/cases), not just the one failing example.
+The fix is verified where the user saw the bug (the screen, the response, the email), on the local equivalent — not at whichever layer the diff touched: a backend fix whose symptom showed on a screen is walked on that screen. Your regression test is a guard, not the verification. Run this checklist in order — fix red at any step before moving to the next. Cover more than the exact repro when it's cheap (a couple of related inputs/cases), not just the one failing example.
 
 1. **E2e tests, if the touched area has any** — run them first. Fix red, re-run.
 2. **Unit tests** — run the touched area's tests, including the Step 3 regression test, which must now pass (use `test-master` if helpful). Fix red, re-run.
@@ -50,8 +50,8 @@ Run this checklist in order — fix red at any step before moving to the next. C
 
 Never weaken, skip or delete a test, or silence a lint/type rule, to get green.
 
-## Step 4b — Three reviewers + walkthrough (non-trivial fixes)
-Unless the fix was trivial (one file, no judgement call — the same line task-analyzer draws), launch `diff-reviewer`, `security-reviewer` and `edge-case-reviewer` **in one message** (three Agent calls, parallel) on the full diff of every repo touched; give each the bug, the root cause, the base branch, every repo path and the OpenSpec change name if any. When the bug was UI-visible, launch the `walkthrough-runner` agent in the **same message** (the implementer prepared the `walk.mjs` in Step 4), so reading the screenshots does not block. Done needs all of them clean on the same frozen diff, the walkthrough's own verdict deciding. Fix every blocking finding, re-run the three reviewers, and re-run the walkthrough when the fix touches a walked screen; a BLOCKED walk is an access problem, not a code fix. Skipping needs a written reason in the report.
+## Step 4b — Sized review step + walkthrough (non-trivial fixes)
+A high-risk surface beats trivial: a one-file change to auth, data, a contract or API shape, or a secret still gets the full three. Otherwise, unless the fix was trivial (one file, no judgement call — the same line task-analyzer draws), launch, **in one message** (parallel Agent calls) on the full diff of every repo touched, only the reviewers whose domain the change has a surface for: `diff-reviewer` always; `security-reviewer` on a security surface (auth, input, secrets/PII, external calls, data exposure); `edge-case-reviewer` on a logic, state, boundary, concurrency or failure surface. A high-risk surface (security, data or auth, a contract or API shape, a secret shipping to a public repo) takes the full three, plus the walkthrough when UI-visible, whatever its size; give each the bug, the root cause, the base branch, every repo path and the OpenSpec change name if any. When the bug was UI-visible, launch the `walkthrough-runner` agent in the **same message** (the implementer prepared the `walk.mjs` in Step 4), so reading the screenshots does not block. Done needs each chosen check clean on the same frozen diff, the walkthrough's own verdict deciding. Fix every blocking finding, re-run only the reviewer whose domain the fix touched (the full set on a high-risk surface), and re-run the walkthrough when the fix touches a walked screen; a BLOCKED walk is an access problem, not a code fix. Name the chosen set; skipping needs a written reason in the report.
 
 ## Step 4c — Open the draft PR
 Once the checks are green, the walkthrough is reviewed and the reviewers passed (or the fix was trivial), run the `open-pr` skill: feature branch, one commit, push, draft PR with the root cause, the regression test, the checks run and the walkthrough screenshots. Never merge. A trivial fix the user wanted local, or no remote: stop at the local commit.
@@ -59,8 +59,14 @@ Once the checks are green, the walkthrough is reviewed and the reviewers passed 
 ## Step 5 — Record only if non-obvious
 If the root cause was **surprising / non-obvious** (a gotcha future-you would re-discover the hard way), write ONE short `project` memory note (cause + why + the fix), dedupe against existing notes, add the `MEMORY.md` pointer. For a routine bug, **skip** — don't spam memory.
 
+## Step 5c — Retro
+**Retro (cost).** Before the final report: what cost the most time or tokens in this run (a review
+wider than needed, re-reading the same thing, the wrong lane, a correction from the user)? If a
+concrete, reusable lesson comes out of it, add one line to the project's `CLAUDE.md` or memory; a
+clean run records nothing.
+
 ## Step 6 — Report
-One tight summary: bug → root cause → expert used → the fix (file:line) → dead code removed (symbols the fix orphaned, file:line) + any candidates kept and why → verification result (for a UI bug, the walkthrough's screenshots and review lines) → reviewer verdicts → draft PR link → (memory note, if written).
+One tight summary: bug → root cause → expert used → the fix (file:line) → dead code removed (symbols the fix orphaned, file:line) + any candidates kept and why → verification result (for a UI bug, the walkthrough's screenshots and review lines) → reviewer verdicts (the set that ran, or the written reason a review was skipped) → draft PR link → (memory note, if written).
 
 ## Guardrails
 - Bugs only. New behavior/feature work belongs to `/make-plan`.

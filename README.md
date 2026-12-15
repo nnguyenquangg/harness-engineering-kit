@@ -28,7 +28,10 @@ task ─► spec (OpenSpec, GIVEN / WHEN / THEN) ─► [your review, unless /au
                   └ Playwright clicks through like a user, every write read back over the API,
                     every screenshot read and logged in review.md, kept per task in
                     verify-screenshots/<date>-<task>/<slice>/ (git-excluded, never committed)
-     ─► review: diff · security · edge-case reviewers (+ walkthrough-runner for UI), in parallel, blocking findings fixed
+     ─► review, sized to the change: diff always · security and edge-case by surface · the full
+         three on a high-risk surface (security, data or auth, a contract or API shape, a secret
+         shipping to a public repo) · walkthrough-runner when UI-visible, in parallel; a fix
+         re-runs only the reviewer whose domain it touched
      ─► open-pr: feature branch, commit, DRAFT PR with spec, checks, screenshots, verdicts
 ```
 
@@ -38,7 +41,9 @@ force-pushed for you.
 ## Rules every lane follows
 
 - A spec before code for anything beyond a one-file, no-judgement edit.
-- Done means exercised for real, not just green unit tests. UI changes get a walkthrough.
+- Done means the outcome was observed where a user or caller sees it (the screen, the API
+  response read back, the job's output), chosen from what the task means, not from which layer
+  the code is in. Your own unit tests are a guard, not the proof.
 - Never weaken, skip or delete a test to get green; expected values come from the spec.
 - A change that makes a flag constant or a branch dead removes it end to end.
 - The same failure three times → `diagnose` instead of another patch.
@@ -79,7 +84,7 @@ that, every repeated mistake becomes a line at the narrowest level where it is t
 
 - `skills/` — the commands above, plus `spec-loop`, `ui-walkthrough` (with a Playwright
   template), `open-pr` and `diagnose`.
-- `agents/` — `diff-reviewer`, `security-reviewer`, `edge-case-reviewer` (read-only), and `walkthrough-runner` (runs the UI walkthrough in parallel with them).
+- `agents/` — `diff-reviewer`, `security-reviewer`, `edge-case-reviewer` (read-only), and `walkthrough-runner` (runs the UI walkthrough in parallel with them). The reviewers run on `model: sonnet` and `walkthrough-runner` on `model: opus`; if your plan lacks Opus, change the `model:` line in its frontmatter.
 - `harness-template/` + `scripts/harness-scaffold.sh` — the empty harness above.
 - `commands/` — slash-command wrappers. `docs/CLAUDE-snippet.md` — paste into a project's
   `CLAUDE.md` to make this the default workflow.
@@ -95,6 +100,11 @@ cd harness-engineering-kit && ./install.sh   # symlinks into ~/.claude
 installed from elsewhere; by default those are skipped. Use `--force` once to upgrade an old
 `--copy` install. The script also installs the OpenSpec CLI, the `grill-me` skill and two
 optional plugin packs of stack experts. Restart Claude Code afterwards.
+
+`security-reviewer` follows Trail of Bits' `differential-review` skill when it finds it in
+`~/.claude/skills/` (never a copy inside the repo under review); install it from
+[trailofbits/skills](https://github.com/trailofbits/skills) (pin a commit you have read). Without it
+the reviewer falls back to a built-in checklist and says so.
 
 Per project, run `openspec init --tools claude`. For UI checks, install Playwright in that project
 (`npm i -D playwright @playwright/test`). For draft PRs, the GitHub CLI must be logged in
