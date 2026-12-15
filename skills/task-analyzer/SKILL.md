@@ -15,6 +15,13 @@ fits. Two jobs, in this order: size the task, then do exactly as much as the wor
   `/research`.
 - **Do** wording ("do it", "fix", "implement", "build", "ship it"): steps 2–5, no further
   check-in.
+- **A question or pushback** ("what does X mean?", "why did…", "what are you doing?", often with a
+  screenshot taken while the user is testing): this is understanding, not a change. Answer it in a
+  few lines from the code, what was agreed and the live data, citing each claim, then stop: no lane,
+  no spec, no edit, no reviewer. When the pushback is about something you are doing, stop doing it
+  first and say so.
+- **Not a code change** (a report, a release note, a timesheet, a question about a past run): no
+  lane and no code reading; use the matching skill if one is installed, or answer directly.
 - **Neither** (a bare description of a problem or a want): treat it as do-wording. The user
   invoked this skill to hand the task over, so never ask "analyze or proceed?". Questions about
   the requirement itself belong to `grill-me`; a decision only the user can make still goes to
@@ -55,8 +62,8 @@ fits. Two jobs, in this order: size the task, then do exactly as much as the wor
 ## 4. Lane
 | Situation | Lane |
 |---|---|
-| Trivial | **direct**: edit, run the project's checks, exercise it once for real |
-| Small or medium defect, no design decision | **`fix`**: `diagnose` for the cause, failing test first, smallest change, verify for real, reviewers when non-trivial |
+| Trivial | **direct**: edit, run the project's checks, observe the outcome where a user or caller sees it |
+| Small or medium defect, no design decision | **`fix`**: `diagnose` for the cause, failing test first, smallest change, observe the outcome where the user saw the bug, the sized review step when non-trivial |
 | Medium or large change whose open decisions have conservative defaults, or the user said "busy", "do it all" | **`autopilot`**: specs + AI review gate + build, assumptions logged |
 | A decision only the user can make (irreversible, business rule, large blast radius), or the user asked for a plan/spec first | **`make-plan`**: specs + ADRs, stop for review |
 | The ask is itself unscoped (an idea, not yet a task) | **`research`** first, then re-run this analysis on its recommendation |
@@ -72,6 +79,8 @@ Scale: <trivial|small|medium|large> (~N files: <paths>)
 Repos / contracts touched: <one repo, none | list>
 In-flight change: <none | openspec change name>
 Lane: <direct|fix|make-plan|autopilot|research> — <why, one line>
+Verify: <where the outcome is observed, from what the task means: screen walkthrough | API read-back | job/email output> — <why, one line>
+Reviewers: <sized set: diff only | diff+edge | full three (+walkthrough for UI)> — <the surfaces it touches>
 Spec: <trivial, none | will be written: openspec/changes/<name> | exists: <name>>
 Expert(s): <primary> (+ <supporting>) — <why, one line>
 ```
@@ -85,21 +94,26 @@ Expert(s): <primary> (+ <supporting>) — <why, one line>
 - **Follow the lane's own SKILL.md end to end** (`fix`, `autopilot`, `make-plan`, `research`)
   as if the user had invoked it, passing this analysis so it is not redone. That lane's
   guardrails apply in full: `make-plan` still stops for review with no production code.
-- **Review step is not optional**: anything beyond trivial, review-fix rounds included, ends
-  with the three reviewers run in parallel (one message, three Agent calls): `diff-reviewer`
-  (task/spec, project rules, leftovers), `security-reviewer`, `edge-case-reviewer`, on the full
-  diff of every repo touched, each given the task, the base branch, every repo path and the
-  OpenSpec change name. When the change is UI-visible, launch the `walkthrough-runner` agent in
-  the same parallel message (the implementer has prepared the servers, data and `walk.mjs`), so
-  reading the screenshots does not block. Done needs all four clean on the same frozen diff, the
-  walkthrough's own verdict deciding. Any blocking finding, from a reviewer or the walkthrough, is
-  fixed, then the three reviewers re-run and the walkthrough re-runs when the fix touches a walked
-  screen; a BLOCKED walk is an access problem, not a code fix. Skipping needs a written reason in
-  the final report.
-- **Done** means the project's checks pass and the behaviour was exercised for real (a request,
-  a command, the page), not only unit tests. A UI-visible change also gets a `ui-walkthrough`: a
-  non-trivial one as the `walkthrough-runner` agent at the review step above, a trivial one (the
-  `direct` lane, no review step) walked inline with the `ui-walkthrough` skill.
+- **Review step, sized to the change**: anything beyond trivial, review-fix rounds included, gets
+  a review step. Launch only the reviewers whose domain the change has a surface for, in parallel
+  in one message: `diff-reviewer` always (task/spec, project rules, leftovers);
+  `security-reviewer` on a security surface (auth, input, secrets/PII, external calls, data
+  exposure); `edge-case-reviewer` on a logic, state, boundary, concurrency or failure surface (not
+  pure copy or presentation); the `walkthrough-runner` agent when the change is UI-visible (the
+  implementer has prepared the servers, data and `walk.mjs`), so reading the screenshots does not
+  block. A high-risk surface (security, data or auth, a contract or API shape, a secret shipping to
+  a public repo) takes all three plus the walkthrough whatever its size: a one-line auth change is
+  not small. Give each the task, the base branch, every repo path and the OpenSpec change name.
+  Done needs each chosen check clean on the same frozen diff, the walkthrough's own verdict
+  deciding. A blocking finding re-runs only the reviewer whose domain the fix touched (the full set
+  on a high-risk surface) and re-walks a changed screen; a BLOCKED walk is an access problem, not a
+  code fix. Name the set in the `Reviewers:` line; skipping needs a written reason in the report.
+- **Done** means the project's checks pass and the task's outcome was observed where a user or
+  caller observes it (the `Verify:` line), chosen from what the task means, never from which layer
+  the diff touches: a backend change whose result shows on a screen is walked on that screen; an
+  API outcome is a real request with the record read back; a job is run and its output read. Your
+  own tests are regression guards, not the verification. A trivial UI-visible change (the `direct`
+  lane, no review step) is walked inline with the `ui-walkthrough` skill.
 
 ## Guardrails
 - One command, adaptive depth: the user should not have to know in advance whether this is a

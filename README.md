@@ -28,7 +28,9 @@ task ─► spec (OpenSpec, GIVEN / WHEN / THEN) ─► [your review, unless /au
                   └ Playwright clicks through like a user, every write read back over the API,
                     every screenshot read and logged in review.md, kept per task in
                     verify-screenshots/<date>-<task>/<slice>/ (git-excluded, never committed)
-     ─► review: diff · security · edge-case reviewers (+ walkthrough-runner for UI), in parallel, blocking findings fixed
+     ─► review, sized to the change: diff always · security and edge-case by surface (all three on
+         auth, data or API changes) · walkthrough-runner for UI, in parallel; a fix re-runs only
+         the reviewer whose domain it touched
      ─► open-pr: feature branch, commit, DRAFT PR with spec, checks, screenshots, verdicts
 ```
 
@@ -38,7 +40,9 @@ force-pushed for you.
 ## Rules every lane follows
 
 - A spec before code for anything beyond a one-file, no-judgement edit.
-- Done means exercised for real, not just green unit tests. UI changes get a walkthrough.
+- Done means the outcome was observed where a user or caller sees it (the screen, the API
+  response read back, the job's output), chosen from what the task means, not from which layer
+  the code is in. Your own unit tests are a guard, not the proof.
 - Never weaken, skip or delete a test to get green; expected values come from the spec.
 - A change that makes a flag constant or a branch dead removes it end to end.
 - The same failure three times → `diagnose` instead of another patch.
