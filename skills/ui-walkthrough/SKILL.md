@@ -30,7 +30,8 @@ One folder per task in the repo, one sub-folder per slice or scenario, never com
 `<repo>/verify-screenshots/<YYYY-MM-DD>-<task-slug>/<slice>/` holding the PNGs, `review.md` and
 `api.log`. The task slug is short and readable (`invoice-export`, `partial-payments`); a task that
 spans several days keeps the folder it started in: `ls verify-screenshots` first and reuse an
-existing `*-<task-slug>` folder name instead of today's date. Run this before a slice's first shot;
+existing folder whose name is exactly `<YYYY-MM-DD>-<task-slug>` (same slug, not a slug that merely
+ends the same way) instead of today's date. Run this before a slice's first shot;
 it only creates what is missing, so running it again is safe. Run it from inside the repo under
 test (`cd` there first when the frontend and backend are separate repos). Shell variables do not survive
 between commands, so use the `WALK_OUT=` path it prints, literally, in step 3:
@@ -117,7 +118,9 @@ session blocks everything else. For the final gate the implementer assembles one
 every flow the change touched into one `verify-screenshots/<date>-<task>/final/` folder; then, rather
 than reading the shots yourself, hand the running and reading to the `walkthrough-runner` agent and
 launch it in the SAME message as the reviewers the sized review step chose, so they all run
-while you wait once. Give the agent: the `walk.mjs` path and `WALK_OUT` (that `final/` folder),
+while you wait once. Give the agent: the `walk.mjs` path and `WALK_OUT` (that `final/` folder; a full
+re-launch after a fix gets a fresh one, `final-2`, `final-3`, …, made with the step-2 snippet, while a
+partial re-walk with `WALK_FROM` reuses the same folder),
 `WALK_BASE_URL` / `WALK_API_URL` / the project's `NODE_PATH`, a test login, and each scenario's
 expected outcome (the requirement's THEN). It runs the script, reads every PNG, writes `review.md`
 and reports. Done needs each chosen check clean on the same frozen diff, and the agent's own verdict decides
