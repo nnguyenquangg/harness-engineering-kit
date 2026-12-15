@@ -14,6 +14,7 @@ Rate the request 🟢 clear / 🟡 medium / 🔴 fuzzy (concrete constraints? pr
 
 ## Step 2 — Plan (specs + ADRs + experts)
 Do `/make-plan`'s planning work, but **do not stop**:
+- Decisions already settled: a goal with a `Decisions:` block was discussed with the user before the run. Write each one into the design/ADRs as "decided by the user", never as an assumption, and do not reopen it. An `Assumptions:` block goes into the Assumptions list.
 - Scaffold the change and generate `proposal.md` / `design.md` / `tasks.md` / delta specs (`/opsx:propose`).
 - Resolve open design decisions yourself by picking the **most sensible, lowest-risk default** (prefer existing codebase patterns, conventions in CLAUDE.md, and reversible choices). Record **every** such decision in an **Assumptions** list (what you assumed + why + how to change it).
 - Shape the delta specs as **vertical slices**: one requirement per piece of observable behaviour delivered end to end, each with GIVEN / WHEN / THEN scenarios whose expected values come from the request or a worked example, never from how the code will compute them. `tasks.md` follows the requirements in order. A bug fix starts with "reproduce: failing test for <bug>".
@@ -29,6 +30,7 @@ Before writing any production code, spawn an **independent fresh-context sub-age
 ## Step 4b — Final walkthrough + sized review (REQUIRED)
 - `spec-loop` already ran the sized review step **and**, for a UI-visible change, the `walkthrough-runner` agent at its final gate (spec-loop step 4), over every flow the run changed. This step is the outer confirmation, not a second pass: the run is not done while any of them has an open blocking finding.
 - **Only if code changed after that gate** (a fix applied during this step) re-launch, in **one message** (parallel Agent calls), only the reviewer whose domain the fix touched (the full set — `diff-reviewer`, `security-reviewer`, `edge-case-reviewer` — on a high-risk surface: security, data or auth, a contract or API shape), plus the `walkthrough-runner` agent when the fix touched a walked screen, on the full diff of every repo touched, now also giving the reviewers the Assumptions list. A BLOCKED walk is an access problem, not a code fix.
+- Read the walkthrough's `review.md` and its `api.log` summary rather than every screenshot again: open a screenshot only for a FINDING, a review line that does not match the requirement's THEN, or a value you doubt.
 - Done needs each chosen check clean on the same frozen diff, the walkthrough's own verdict deciding. Done also means each requirement's outcome was observed where a user or caller sees it (its THEN), not only that tests pass. Skipping needs a written reason in the packet.
 
 ## Step 5 — Archive & record memory
