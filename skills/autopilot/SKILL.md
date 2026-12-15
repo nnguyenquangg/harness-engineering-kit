@@ -25,7 +25,7 @@ Do `/make-plan`'s planning work, but **do not stop**:
 Before writing any production code, spawn an **independent fresh-context sub-agent** (`general-purpose`, or a spec/plan-review agent if one is installed) to sanity-check the plan. Give it the request, the proposal/specs/ADRs, and the Assumptions list. Ask it to flag, as STRICT findings: contradictions, missing requirements implied by the request, assumptions that are risky/likely-wrong, and anything that would make the build go sideways. Apply its fixes. Only proceed once it has no blocking findings. This is the safety net for the missing human review.
 
 ## Step 4 — Build (hands-off)
-**Read the project's `CLAUDE.md` first** (root + any nested one in the directories you'll touch) — it is the source of truth for this repo's conventions, flow, and do/don't rules; everything you implement must follow it. Then run `spec-loop` for the change, implementing **as the chosen experts** — load each expert's Skill into context via the Skill tool, or for larger/parallel work dispatch a **`general-purpose` agent per disjoint file-set** that loads the expert Skill itself (the `Agent` tool's `subagent_type` is a real agent type like `general-purpose`, **never** a Skill name; lock shared contracts before parallelising). spec-loop loops implement → **self-verify in order** (step 1b: e2e tests if any → unit tests → API calls for a backend change → `ui-walkthrough` for a UI change) → independent review vs the finalized specs + ADRs + CLAUDE.md → fix → repeat (cap 6); its **UI walkthrough** (step 2b) exercises UI-affecting requirements in a real browser through the real API, each write read back and every screenshot actually read — a captured-but-unread screenshot doesn't count. The same failure a third time → stop patching and run `diagnose`. Then run the project's quality gate (lint/build/test as available; respect any commands the host CLAUDE.md leaves to CI).
+**Read the project's `CLAUDE.md` first** (root + any nested one in the directories you'll touch) — it is the source of truth for this repo's conventions, flow, and do/don't rules; everything you implement must follow it. Then run `spec-loop` for the change (saying "called by autopilot: skip retro"), implementing **as the chosen experts** — load each expert's Skill into context via the Skill tool, or for larger/parallel work dispatch a **`general-purpose` agent per disjoint file-set** that loads the expert Skill itself (the `Agent` tool's `subagent_type` is a real agent type like `general-purpose`, **never** a Skill name; lock shared contracts before parallelising). spec-loop loops implement → **self-verify in order** (step 1b: e2e tests if any → unit tests → API calls for a backend change → `ui-walkthrough` for a UI change) → independent review vs the finalized specs + ADRs + CLAUDE.md → fix → repeat (cap 6); its **UI walkthrough** (step 2b) exercises UI-affecting requirements in a real browser through the real API, each write read back and every screenshot actually read — a captured-but-unread screenshot doesn't count. The same failure a third time → stop patching and run `diagnose`. Then run the project's quality gate (lint/build/test as available; respect any commands the host CLAUDE.md leaves to CI).
 
 ## Step 4b — Final walkthrough + sized review (REQUIRED)
 - `spec-loop` already ran the sized review step **and**, for a UI-visible change, the `walkthrough-runner` agent at its final gate (spec-loop step 4), over every flow the run changed. This step is the outer confirmation, not a second pass: the run is not done while any of them has an open blocking finding.
@@ -40,10 +40,14 @@ When spec-loop reports success and quality is green, run `/opsx:archive`, then r
 Run the `open-pr` skill: feature branch, one commit, push, draft PR whose body carries the spec, the checks run, the walkthrough table and its screenshots, the reviewer verdicts and the **Assumptions** list. No remote, no `gh` auth, or the user said "local only": stop after the local commit and say so in the packet.
 
 ## Step 5c — Retro
-**Retro (cost).** Before the final report: what cost the most time or tokens in this run (a review
-wider than needed, re-reading the same thing, the wrong lane, a correction from the user)? If a
-concrete, reusable lesson comes out of it, add one line to the project's `CLAUDE.md` or memory; a
-clean run records nothing.
+**Retro (cost).** At the end of the run: what cost the most time or tokens (a review wider than
+needed, re-reading the same thing, the wrong lane, a correction from the user)? If a concrete,
+reusable lesson comes out of it, write one line to project memory (it lives outside the repo; with no
+memory store, put the lesson in the report). Do not edit `CLAUDE.md` here, so no unreviewed change
+lands and the tree stays clean; if the lesson belongs in an existing `CLAUDE.md`, name the line in
+the report as a suggestion. Never create `CLAUDE.md`. A clean run records nothing.
+This retro also covers the `spec-loop` this lane ran: when invoking spec-loop, say "called by
+<lane>: skip retro", and spec-loop skips its own.
 
 ## Step 6 — Hand back ONE review packet
 Stop and present a single, skimmable packet for when the user returns:

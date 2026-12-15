@@ -91,10 +91,14 @@ Stop when **either**:
 - 🛑 `iteration > 6` or `noProgress >= 2` → stop and report: the remaining `gaps`, what you tried, and why it isn't converging. Do not loop forever or fake completion.
 
 ### 6. Retro
-**Retro (cost).** Before the final report: what cost the most time or tokens in this run (a review
-wider than needed, re-reading the same thing, the wrong lane, a correction from the user)? If a
-concrete, reusable lesson comes out of it, add one line to the project's `CLAUDE.md` or memory; a
-clean run records nothing.
+**Retro (cost).** At the end of the run: what cost the most time or tokens (a review wider than
+needed, re-reading the same thing, the wrong lane, a correction from the user)? If a concrete,
+reusable lesson comes out of it, write one line to project memory (it lives outside the repo; with no
+memory store, put the lesson in the report). Do not edit `CLAUDE.md` here, so no unreviewed change
+lands and the tree stays clean; if the lesson belongs in an existing `CLAUDE.md`, name the line in
+the report as a suggestion. Never create `CLAUDE.md`. A clean run records nothing.
+Run this only when spec-loop was invoked on its own. When the invocation says "called by <lane>:
+skip retro" (autopilot, implement-specs), skip it: the calling lane's Step 5c retro covers the run.
 
 ## Rules
 - Autonomous: no "should I continue?" between cycles — that's the whole point.

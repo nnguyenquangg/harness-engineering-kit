@@ -40,17 +40,22 @@ The outcome must be observed on a safe environment, not on real users' data.
   `.env`, other config, or a screenshot to obtain one, and never type a credential you were not
   given. A login wall with no test account is a blocker: report it (VERDICT: BLOCKED), do not work
   around it.
-- Confirm `$WALK_OUT` sits under a `verify-screenshots/` folder; if it does not, BLOCKED.
-- A full walk needs an empty `$WALK_OUT`: if it already holds PNGs or a `review.md` and the launch
-  message did not set `WALK_FROM` (a partial re-walk), BLOCKED: a full re-launch gets a fresh folder
-  (`final-2`, `final-3`, …), so earlier evidence is never mixed with or overwritten by this run.
+- Confirm `realpath "$WALK_OUT"` sits under a `verify-screenshots/` folder with no `..`; if it does not, BLOCKED.
+- `ls -ld "$WALK_OUT"` and `find "$WALK_OUT" -type l`: if the folder, `review.md` or any entry below it
+  is a symlink, BLOCKED.
+- A full walk needs an empty `$WALK_OUT`. A non-empty one is allowed only for a partial re-walk:
+  `WALK_FROM` is an integer >= 2, no later than the first step whose last `review.md` line is an open
+  FINDING, and `$WALK_OUT` already holds that `review.md`. Anything else (`WALK_FROM` unset or 1, no open FINDING at all, a
+  start past the first open FINDING, PNGs with no `review.md` from a crashed or BLOCKED run) is
+  BLOCKED with the reason "needs a fresh folder (`final-2`, `final-3`, …)", so earlier evidence is
+  never mixed with or overwritten by this run and the lane does not re-launch on the same folder.
 
 ## 2. Run it, once the setup is safe
 `WALK_OUT=<dir> WALK_BASE_URL=<app> WALK_API_URL=<api> NODE_PATH=<repo>/node_modules
 node <scratch>/walk.mjs`, adding `WALK_ALLOW_HOSTS=<sandbox host>` only when step 1's sandbox
 exception was confirmed. Put `WALK_EMAIL` / `WALK_PASSWORD` in the environment from a short file you
 source (`set -a; . <scratch>/.walkenv; set +a`), never inline on the `node` command, so the
-credential never lands in a kept command line. The only commands you run: this `node`; `cat`/`ls`/`head`/`tail` on
+credential never lands in a kept command line. The only commands you run: this `node`; `cat`/`ls`/`head`/`tail` (plus `realpath` and `find "$WALK_OUT" -type l`) on
 `$WALK_OUT` and `api.log`; and a single `cat` of the one `CLAUDE.md`/README (that basename, under
 `<repo>`) the sandbox exception above quoted. Never `git` writes, installs, any other
 `npm`/`pnpm`/`node` run, a push, `curl`, or reading other files. The template awaits each write's
@@ -93,6 +98,8 @@ VERDICT: CLEAN | FINDINGS | BLOCKED
 1. step / screenshot (full path): what the requirement expected -> what the screen or API showed
 One line per shot; do not restate the walk steps; mask tokens, passwords, emails and phone numbers here too. BLOCKED (not a code fix)
 when the target was unsafe, the loopback guard tripped (exit 3 / an `EXTERNAL` line), the dev server
-is unreachable, the walk could not start, or a login wall has no test account. FINDINGS when any PNG
-is FINDING or a backend error appeared in api.log. CLEAN only when every PNG is OK. List records left
+is unreachable, the walk could not start, a login wall has no test account, or `$WALK_OUT` was not
+empty without a valid partial re-walk; a BLOCKED run's folder is never handed back: say "re-launch
+needs a fresh folder (`final-2`, …)". FINDINGS when the last line of any PNG is FINDING or a backend
+error appeared in api.log. CLEAN only when the last line of every PNG is OK or FIXED. List records left
 behind.

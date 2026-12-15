@@ -54,7 +54,7 @@ fits. Two jobs, in this order: size the task, then do exactly as much as the wor
 - **Scale** by files actually touched: trivial: at most one file and no judgement call; small: 1–2
   files, one function or component, with a judgement call or a test to write; medium 3–5 with some open decisions; large 6+, cross-cutting, or
   touching a contract, schema or public API. A change that spans more than one repo, or touches
-  a contract or API shape, is never trivial or small.
+  a contract or API shape, is never trivial or small, and a high-risk surface (step 5) is never trivial.
 - **Tags & experts**: tags from the request and the touched code's stack (file types,
   framework, layer). Pick a primary expert skill + 0–2 supporting from the skills actually
   installed here, one line of reasoning each; never name one that is not present.
