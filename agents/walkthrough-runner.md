@@ -42,8 +42,11 @@ The outcome must be observed on a safe environment, not on real users' data.
   around it.
 - Confirm `$WALK_OUT` sits under a `verify-screenshots/` folder; if it does not, BLOCKED.
 - A full walk needs an empty `$WALK_OUT`: if it already holds PNGs or a `review.md` and the launch
-  message did not set `WALK_FROM` (a partial re-walk), BLOCKED: a full re-launch gets a fresh folder
+  message did not set a valid `WALK_FROM`, BLOCKED: a full re-launch gets a fresh folder
   (`final-2`, `final-3`, …), so earlier evidence is never mixed with or overwritten by this run.
+- A partial re-walk is valid only when `WALK_FROM` is an integer ≥ 2 and `$WALK_OUT` already holds a
+  `review.md`; anything else (`WALK_FROM=1`, a missing `review.md`) is BLOCKED and needs a fresh
+  folder.
 
 ## 2. Run it, once the setup is safe
 `WALK_OUT=<dir> WALK_BASE_URL=<app> WALK_API_URL=<api> NODE_PATH=<repo>/node_modules

@@ -12,7 +12,8 @@ decide whether the work is done: it runs only after the lane's own gate passed.
 ## 0. Preconditions (stop if one fails, and say which)
 - The project's checks are green on the final code.
 - A UI-visible change has a reviewed `ui-walkthrough`: `verify-screenshots/<date>-<task>/<slice>/`
-  with screenshots and a `review.md` holding no open FINDING of this change's making.
+  with screenshots and a `review.md` holding no open FINDING of this change's making (the last
+  line for each PNG decides: a FIXED line closes the FINDING above it).
 - Every reviewer the sized review step chose (`diff-reviewer` always; `security-reviewer`,
   `edge-case-reviewer` by surface) returned PASS, or the skip reason is written down.
 - The user did not say "local only" / "don't push". A repo with no remote, or `gh auth status`

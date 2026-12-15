@@ -51,8 +51,10 @@ git -C "$REPO" check-ignore -q verify-screenshots/ &&      # the folder itself: 
 mkdir -p "$OUT" && echo "WALK_OUT=$OUT" )
 ```
 A partial re-walk (only the steps a fix touched) writes into the same folder and keeps
-`review.md`, adding FIXED lines under the old FINDING ones; start it with `WALK_FROM=<n>` so its
-shots keep the original numbers (the template appends to `api.log`, one header per run). A full re-walk of a slice writes into a fresh slice folder
+`review.md`, adding FIXED lines under the old FINDING ones; start it with `WALK_FROM=<n>` (n ≥ 2, and
+the folder must already hold a `review.md`) so its shots keep the original numbers (the template
+appends to `api.log`, one header per run). A fix that renames, reorders, inserts or removes steps
+shifts the numbers and would leave orphan shots: that is a full re-walk in a fresh folder. A full re-walk of a slice writes into a fresh slice folder
 (`<slice>-2`, `<slice>-3`, …: run the snippet again with that name) instead of emptying the old one;
 never shell-`rm` the evidence. The old folder stays as history, and Claude Code's built-in
 dangerous-removal check never has to stop and ask.
@@ -118,7 +120,9 @@ session blocks everything else. For the final gate the implementer assembles one
 every flow the change touched into one `verify-screenshots/<date>-<task>/final/` folder; then, rather
 than reading the shots yourself, hand the running and reading to the `walkthrough-runner` agent and
 launch it in the SAME message as the reviewers the sized review step chose, so they all run
-while you wait once. Give the agent: the `walk.mjs` path and `WALK_OUT` (that `final/` folder; a full
+while you wait once. A smoke run of `walk.mjs` by the implementer goes into a scratch slice
+(`final-dry`), never into the folder handed to the agent, which blocks on a non-empty folder.
+Give the agent: the `walk.mjs` path and `WALK_OUT` (that `final/` folder; a full
 re-launch after a fix gets a fresh one, `final-2`, `final-3`, …, made with the step-2 snippet, while a
 partial re-walk with `WALK_FROM` reuses the same folder),
 `WALK_BASE_URL` / `WALK_API_URL` / the project's `NODE_PATH`, a test login, and each scenario's
