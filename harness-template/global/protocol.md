@@ -24,6 +24,15 @@ the project and its tech layers; read their files when the task touches them.
    background agent when it is non-trivial; main fixes only trivial ones. A second code task in the
    same repo while one runs gets its own worktree (`isolation: "worktree"`) or waits. An unattended
    run (`claude -p`) builds in the foreground, because ending the turn would end the process.
+2b. A feature with no precedent in the codebase or stack (new integration, protocol, algorithm,
+   file format, UI pattern) gets a prior-art search before any code, while its spec is written:
+   the `research` skill on GitHub (`gh search repos` / `gh search code`) and the stack's package
+   registry, comparing 2-3 maintained projects on fit, maintenance, license and footprint. The spec
+   records a "Prior art" section (links, chosen approach), the rejected one in Decisions. Prefer a
+   maintained library; copy code only if its license allows it in that repo (never GPL/AGPL into
+   proprietary code) and name the source. Queries state the technical problem only, no client,
+   project or internal names. Bug fixes, trivial edits and existing-pattern work are exempt. No
+   maintained prior art: write "none found" in Prior art.
 3. Use the project's vocabulary (its `glossary.md`) for names in code and messages.
 4. Done means the project's checks pass **and** the task's outcome was observed for real where a
    user or caller observes it, chosen from what the task means (the spec scenario's THEN), never

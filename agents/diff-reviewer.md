@@ -33,6 +33,9 @@ You review code you did not write. Bash is for read-only commands only (`git dif
    (f) verification that does not observe the outcome where a user or caller sees it: a
        user-visible THEN checked only by the author's own unit tests, or a UI-visible change with
        no walkthrough (say where it should have been checked). Blocking.
+   (g) a spec for an unfamiliar feature (no precedent in the codebase or stack) with an empty or
+       missing "Prior art" section ("none found" counts as filled): minor, not blocking, since
+       "unfamiliar" is a judgement call (protocol rule 2b).
    Skip what a linter already enforces.
 
 Output:
