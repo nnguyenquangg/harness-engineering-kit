@@ -9,6 +9,21 @@ the project and its tech layers; read their files when the task touches them.
    touching a contract/API, or on a high-risk surface is never trivial) gets a spec before code: an OpenSpec change, or
    `specs/<name>.md` in the project folder, with Why, Scope, GIVEN / WHEN / THEN scenarios,
    decisions (with the alternative rejected), assumptions and open questions.
+2a. Code work runs in a background subagent, so the user keeps the terminal for other work.
+   Anything beyond a trivial edit is handed to a `general-purpose` agent that loads the expert
+   Skill, launched in the background (`run_in_background` where the Agent tool has it). Brief it
+   once: the task, the spec path, the repo path, the project's standing rules it cannot see (from
+   `CLAUDE.md`: commit attribution, forbidden words, tools not to run) and "the caller commits"
+   (it leaves its changes uncommitted; the main session commits after review). Print one status
+   line and end the turn. The agent cannot ask the user, so a missing decision comes back as
+   unresolved. Never poll its files; when the completion notification arrives, verify, run the
+   review step and finish the lane. Reviewers and `walkthrough-runner` stay in the main session: a
+   subagent cannot launch subagents. Parallel builds are several background agents launched by
+   main, never nested. Questions, analysis, reviews, ops steps and trivial edits stay in the main
+   session, as do commits, PRs and anything that needs the user. A fix after review goes to a new
+   background agent when it is non-trivial; main fixes only trivial ones. A second code task in the
+   same repo while one runs gets its own worktree (`isolation: "worktree"`) or waits. An unattended
+   run (`claude -p`) builds in the foreground, because ending the turn would end the process.
 3. Use the project's vocabulary (its `glossary.md`) for names in code and messages.
 4. Done means the project's checks pass **and** the task's outcome was observed for real where a
    user or caller observes it, chosen from what the task means (the spec scenario's THEN), never
@@ -38,7 +53,7 @@ the project and its tech layers; read their files when the task touches them.
    A high-risk surface (security, data or auth, a contract or API shape, a secret shipping to a
    public repo) takes the full three, plus the walkthrough when the change is UI-visible, whatever its size. Done needs each chosen check
    clean on the same frozen diff; the walkthrough's own verdict decides. A blocking finding changes
-   the diff: re-run only the reviewer whose domain the fix touched (the full set on a high-risk
+   the diff (a non-trivial fix goes to a new background agent, rule 2a): re-run only the reviewer whose domain the fix touched (the full set on a high-risk
    surface), and re-walk when the fix touches a walked screen. A BLOCKED walk (server down, unsafe
    target, no test account) is an access problem to resolve, not a code fix. Skipping the step
    needs a written reason in the report.

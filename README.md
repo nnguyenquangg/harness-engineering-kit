@@ -41,6 +41,11 @@ force-pushed for you.
 ## Rules every lane follows
 
 - A spec before code for anything beyond a one-file, no-judgement edit.
+- Code work beyond a trivial edit runs in a background subagent: the main session sizes the task,
+  writes the spec, hands the build to a `general-purpose` agent, prints one status line and ends
+  its turn, so you keep the terminal. Reviewers, the walkthrough and the PR stay in the main
+  session (a subagent cannot launch subagents); when the agent reports back, the main session
+  verifies, runs the review step and opens the PR.
 - Done means the outcome was observed where a user or caller sees it (the screen, the API
   response read back, the job's output), chosen from what the task means, not from which layer
   the code is in. Your own unit tests are a guard, not the proof.

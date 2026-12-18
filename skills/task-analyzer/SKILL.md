@@ -91,6 +91,24 @@ Expert(s): <primary> (+ <supporting>) — <why, one line>
   constant, a branch that can no longer run, a field nobody reads. Remove those end to end in
   the same round (contract, producer, every consumer, docs, tests) and say so in the reply,
   rather than applying the words literally and waiting for the next comment.
+- **Code goes to a background agent** (protocol rule 2a). Beyond a trivial edit, in the `fix` and
+  `autopilot` lanes (and `implement-specs`), main sizes the task, does the research and writes the spec when the lane
+  needs one. It then launches a `general-purpose` agent in the background (`run_in_background`
+  where the Agent tool has it) that loads the expert Skill and does the lane's build steps, prints
+  one status line and ends its turn. In `autopilot` and `implement-specs`, spec-loop does this per
+  implement pass.
+  - The brief is all the agent knows: the task, the spec path, the repo path, the lane's build
+    steps, the project's standing rules from `CLAUDE.md` (commit attribution, forbidden words,
+    tools not to run) and "the caller commits: leave the changes uncommitted". It returns files
+    changed, test output, the observed outcome (for UI work the walk folder and `walk.mjs` path)
+    and anything unresolved. It cannot ask the user, so a missing decision comes back as
+    unresolved.
+  - Never poll its files. On the completion notification main reads the report, re-runs the
+    project's checks and finishes the lane. Review (reviewers, `walkthrough-runner`), `open-pr` and
+    commits stay in main, because a subagent cannot launch subagents.
+  - The `direct` lane, `make-plan` and `research` stay in main; an unattended run (`claude -p`)
+    builds in the foreground. A second code task in the same repo while one runs gets its own
+    worktree (`isolation: "worktree"`) or waits.
 - **Follow the lane's own SKILL.md end to end** (`fix`, `autopilot`, `make-plan`, `research`)
   as if the user had invoked it, passing this analysis so it is not redone. That lane's
   guardrails apply in full: `make-plan` still stops for review with no production code.
