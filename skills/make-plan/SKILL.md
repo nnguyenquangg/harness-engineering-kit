@@ -43,6 +43,8 @@ Rate the goal and **announce the rating + lane** before doing anything. Base it 
 - 🔴 → `/opsx:explore` to map the problem, then `grill-me` thoroughly until shared understanding.
 
 ## Step 3 — Propose
+**Unfamiliar feature first (protocol rule 2b):** if the goal has no precedent in the codebase or the stack (a new integration, protocol, algorithm, file format, UI pattern), run `/research` on it before proposing: GitHub repo/code search plus the package registry, 2–3 maintained projects compared on stack fit, maintenance, license and footprint, with queries that describe the technical problem only (no client, project or internal names). Record the result as a **`## Prior art`** section in `proposal.md` or `design.md` (links + chosen approach) and the rejected alternative in the Decisions/ADR. Prefer a maintained library to new code. Skip for bug fixes, trivial edits and work that follows an existing codebase pattern.
+
 Run `openspec-propose` / `/opsx:propose "<goal, enriched with what you learned>"` to scaffold the change and generate proposal/design/delta-specs/tasks.
 
 ## Step 4 — ADRs for the significant decisions

@@ -55,6 +55,10 @@ fits. Two jobs, in this order: size the task, then do exactly as much as the wor
   files, one function or component, with a judgement call or a test to write; medium 3–5 with some open decisions; large 6+, cross-cutting, or
   touching a contract, schema or public API. A change that spans more than one repo, or touches
   a contract or API shape, is never trivial or small, and a high-risk surface (step 5) is never trivial.
+- **Unfamiliar**: flag it when the feature has no precedent in the codebase or the stack (a new
+  integration, protocol, algorithm, file format, UI pattern). Its spec step then runs the
+  prior-art search first (`research`, protocol rule 2b) and records a "Prior art" section. Not for
+  fixes, trivial edits or work that follows an existing pattern.
 - **Tags & experts**: tags from the request and the touched code's stack (file types,
   framework, layer). Pick a primary expert skill + 0–2 supporting from the skills actually
   installed here, one line of reasoning each; never name one that is not present.
@@ -81,7 +85,7 @@ In-flight change: <none | openspec change name>
 Lane: <direct|fix|make-plan|autopilot|research> — <why, one line>
 Verify: <where the outcome is observed, from what the task means: screen walkthrough | API read-back | job/email output> — <why, one line>
 Reviewers: <diff only | diff + security and/or edge-case | full three (+walkthrough when UI-visible)> — <the surfaces it touches>
-Spec: <trivial, none | will be written: openspec/changes/<name> | exists: <name>>
+Spec: <trivial, none | will be written: openspec/changes/<name> | exists: <name>> (+ prior art first when unfamiliar)
 Expert(s): <primary> (+ <supporting>) — <why, one line>
 ```
 

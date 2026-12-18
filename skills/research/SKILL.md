@@ -27,6 +27,8 @@ If `task-analyzer` already dispatched here, reuse its essence/type/scale/tags; o
 
 Rules: prefer **fresh, primary sources** (official docs, real repos) over blogs; **always look in the codebase**, not just the web — reusing what exists beats inventing; run web + codebase passes in parallel (sub-agents) when both apply.
 
+This skill is also protocol rule 2b's prior-art step: for an unfamiliar feature, search GitHub (`gh search repos` / `gh search code`) and the stack's package registry, and compare 2–3 maintained projects on license, maintenance and footprint; queries describe the technical problem only, never a client, project or internal name.
+
 ## Step 2 — Synthesize honestly
 Separate **fact** (what a source actually says — cite it) from **idea** (your recommendation). Flag uncertainty; don't present a guess as a finding. Note conflicts between sources.
 
