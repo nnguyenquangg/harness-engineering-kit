@@ -19,21 +19,61 @@ top of it (per-project context, hooks, scheduled loops) and is not shared.
 | `/research <target>` | an idea | web + codebase brief: options, wireframe, flow |
 | `/what-now` | lost | where you are and what to run next |
 
-## The flow
+## How it works
+
+Going down the left, each step decides something. Going up the right, each step proves one of those
+decisions. The dashed lines show which check answers which decision.
+
+![V diagram. Left side, going down: task, size it, spec, approve the spec, expected results. Bottom: build. Right side, going up: run the tests, use it for real, review, draft PR. Anything wrong on the way up goes back to the build.](docs/harness-v.png)
+
+| Step | What happens | What it leaves behind |
+|---|---|---|
+| 1. Task | You describe the bug, feature or idea in your own words. `/make-plan` asks you questions first when it is unclear | |
+| 2. Size it | Counts the files it touches, looks at the risk, picks the expert skills. `/task-analyzer` also picks the command to run | From `/task-analyzer`, a short task analysis |
+| 3. Spec | Writes GIVEN / WHEN / THEN scenarios, the tasks, and the decisions behind them; looks for prior art first when the feature is unfamiliar | `openspec/changes/<name>/` |
+| Approve | `/make-plan` stops here for you. `/autopilot` has an independent agent review the spec instead, and logs its assumptions | An approved spec |
+| 4. Expected results | Each THEN gives the values the tests must expect, so the code is never used to check itself | |
+| 5. Build | Makes the smallest change with its tests, then removes code it made dead. A bug starts with a test that fails | The diff |
+| 6. Run the tests | End-to-end, then unit | Test output |
+| 7. Use it for real | Calls the API, or clicks through the UI with Playwright like a user; every UI write is read back over the API and every screenshot is read | For UI changes, `verify-screenshots/<date>-<task>/<slice>/` with `review.md`, kept out of git |
+| 8. Review | A fresh agent checks the code against the spec. Then lint, build and the full suite run. Then the reviewers run in parallel: `diff-reviewer` always, security and edge-case when the change needs them, all three on a high-risk change, and `walkthrough-runner` when the UI changed | Verdicts |
+| 9. Draft PR | Opens a PR from a feature branch with the spec, the checks, the screenshots table and the verdicts. `/implement-specs` and `/autopilot` also archive the spec and note what was learnt in the project memory | The PR; the spec in `openspec/specs/` |
+
+On a private repo, `open-pr` also pushes the screenshots, minus any that show a secret or personal
+data, to a separate `pr-evidence` branch. On a public repo it does so only if the project's `CLAUDE.md` allows it.
+
+High-risk means security, data or auth, a contract or API shape, or a secret shipping to a public
+repo, whatever the size of the change.
+
+When a check fails, the work goes back to step 5 and comes up again. A fix re-runs only the
+reviewer whose area it touched, or all three on a high-risk change. If the same failure comes back
+a third time, `diagnose` looks for the cause instead of another patch.
+
+## How to follow it
+
+Not sure which command? Use `/task-analyzer <task>`; it picks one for you.
+
+| Command | Steps it covers | Where you come in |
+|---|---|---|
+| `/make-plan`, then `/implement-specs` | 1 to approve, then 4 to 9 | You answer questions if the task is unclear, approve the spec, and review the PR |
+| `/autopilot` | 1 to 9 | You check the logged assumptions and review the PR |
+| `/fix` | Finds the cause first, then 4 to 9. The spec is short, and only for a fix that is not trivial; step 8 goes straight to the reviewers, and a trivial fix skips it | You review the PR |
+
+Any of them also comes back to you when it is stuck: a gap in the spec, a login it has no test
+account for, or a review that still fails after several rounds.
+
+For example, a feature where you want to see the plan first:
 
 ```text
-task ─► spec (OpenSpec, GIVEN / WHEN / THEN) ─► [your review, unless /autopilot]
-     ─► build: failing test → smallest change → independent spec review → repeat
-     ─► verify: lint · unit · e2e · call the API · ui-walkthrough
-                  └ Playwright clicks through like a user, every write read back over the API,
-                    every screenshot read and logged in review.md, kept per task in
-                    verify-screenshots/<date>-<task>/<slice>/ (git-excluded, never committed)
-     ─► review, sized to the change: diff always · security and edge-case by surface · the full
-         three on a high-risk surface (security, data or auth, a contract or API shape, a secret
-         shipping to a public repo) · walkthrough-runner when UI-visible, in parallel; a fix
-         re-runs only the reviewer whose domain it touched
-     ─► open-pr: feature branch, commit, DRAFT PR with spec, checks, screenshots, verdicts
+/make-plan add CSV export to the orders page
+    read openspec/changes/<name>/ (proposal, decisions, specs, tasks)
+    ask for changes until you agree
+/implement-specs
+    keep working; the build runs in the background
+    review the draft PR, then merge it yourself
 ```
+
+Lost halfway? `/what-now` shows where you are and what to run next.
 
 You review and merge the PR. Nothing is ever merged, pushed to the default branch or
 force-pushed for you.
@@ -93,6 +133,8 @@ that, every repeated mistake becomes a line at the narrowest level where it is t
 - `harness-template/` + `scripts/harness-scaffold.sh` — the empty harness above.
 - `commands/` — slash-command wrappers. `docs/CLAUDE-snippet.md` — paste into a project's
   `CLAUDE.md` to make this the default workflow.
+- `docs/harness-v.drawio` — the diagram above. Edit it in [draw.io](https://www.drawio.com), then
+  export it again with the desktop app's command line: `drawio -x -f png -s 2 -b 20 -o docs/harness-v.png docs/harness-v.drawio`.
 
 ## Install
 
